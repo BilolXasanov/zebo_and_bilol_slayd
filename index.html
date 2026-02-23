@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Yuridik javobgarlik | Katta va aniq matn</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(ellipse at top, #0f1b30, #030614);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        /* Slayder konteyneri - barcha ekranlarga mos */
+        .slider-container {
+            width: 100%;
+            max-width: 1200px;
+            height: 95vh;
+            max-height: 950px;
+            background: rgba(0, 10, 25, 0.8);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 2px solid rgba(0, 150, 255, 0.3);
+            border-radius: 3rem;
+            box-shadow: 0 30px 60px -15px #000000, 0 0 0 2px rgba(0, 191, 255, 0.2) inset;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Slaydlar maydoni */
+        .slides-wrapper {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.6s ease, visibility 0.6s;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 2.5rem;
+            color: #ffffff;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #3a8cd0 #0f2842;
+            font-size: 1.4rem; /* asosiy matn kattaligi */
+        }
+
+        /* Mobil qurilmalar uchun moslashuv */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 1.2rem 1.5rem;
+                font-size: 1.3rem;
+            }
+            .slide h2 { font-size: 2.2rem; }
+            .slide h3 { font-size: 1.7rem; }
+            .slide-image i { font-size: 5rem; }
+        }
+
+        @media (max-width: 480px) {
+            .slide {
+                padding: 1rem;
+                font-size: 1.2rem;
+            }
+            .slide h2 { font-size: 2rem; }
+            .slide h3 { font-size: 1.5rem; }
+            .slide-image i { font-size: 4rem; }
+            .navigation-panel { padding: 0.7rem 1rem; }
+            .nav-btn { width: 45px; height: 45px; font-size: 1.8rem; }
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 10;
+        }
+
+        /* Scrollbar */
+        .slide::-webkit-scrollbar {
+            width: 12px;
+        }
+        .slide::-webkit-scrollbar-track {
+            background: #0f2842;
+            border-radius: 20px;
+        }
+        .slide::-webkit-scrollbar-thumb {
+            background: #3a8cd0;
+            border-radius: 20px;
+            border: 2px solid #0f2842;
+        }
+
+        /* Rasm maydoni - katta va aniq */
+        .slide-image {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0.3rem 0 1.5rem 0;
+        }
+
+        .slide-image i {
+            font-size: 8rem;
+            filter: drop-shadow(0 0 30px #0099ff);
+            background: linear-gradient(145deg, #142b44, #0a1a30);
+            padding: 1.5rem 2.5rem;
+            border-radius: 5rem;
+            border: 2px solid #3a7ec2;
+            transition: 0.3s;
+        }
+
+        .slide:hover .slide-image i {
+            transform: scale(1.03);
+            filter: drop-shadow(0 0 45px #4da6ff);
+            border-color: #9acdff;
+        }
+
+        /* Sarlavhalar - katta va yorqin */
+        .slide h2 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff, #b3e0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            border-left: 10px solid #1e90ff;
+            padding-left: 1.8rem;
+            line-height: 1.2;
+        }
+
+        .slide h3 {
+            font-size: 2.2rem;
+            color: #b3dcff;
+            margin-bottom: 1.2rem;
+            font-weight: 500;
+            text-shadow: 0 2px 5px #00000050;
+        }
+
+        .slide p {
+            font-size: 1.6rem;
+            line-height: 1.7;
+            color: #f0f8ff;
+            margin: 1rem 0;
+            font-weight: 400;
+            text-shadow: 0 2px 3px #00000030;
+        }
+
+        .slide ul {
+            margin: 1.2rem 0 1.2rem 2.5rem;
+            font-size: 1.6rem;
+            color: #e0f0ff;
+        }
+
+        .slide li {
+            margin: 0.9rem 0;
+            line-height: 1.5;
+        }
+
+        .badge-slide {
+            background: #112b47;
+            padding: 1rem 2rem;
+            border-radius: 60px;
+            width: fit-content;
+            border: 2px solid #0077ff;
+            margin-top: 2rem;
+            font-size: 1.5rem;
+            color: #cce5ff;
+            backdrop-filter: blur(8px);
+            font-weight: 500;
+        }
+
+        /* Navigatsiya paneli */
+        .navigation-panel {
+            background: rgba(0, 10, 25, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 2px solid #0055aa;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 3px solid #0066cc;
+            color: white;
+            width: 70px;
+            height: 70px;
+            border-radius: 50px;
+            font-size: 2.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.25s;
+            box-shadow: 0 0 20px #0066cc70;
+        }
+
+        .nav-btn:hover {
+            background: #0066cc;
+            border-color: #aad0ff;
+            transform: scale(1.1) translateY(-4px);
+            box-shadow: 0 20px 30px #001f66;
+        }
+
+        .page-indicator {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .dot {
+            width: 22px;
+            height: 22px;
+            border-radius: 40px;
+            background: #2f5580;
+            border: 2px solid #3f88d0;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .dot.active-dot {
+            background: #1e90ff;
+            width: 50px;
+            box-shadow: 0 0 30px #3e9eff;
+            border-color: white;
+        }
+
+        .slide-counter {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: #002856;
+            padding: 0.6rem 2rem;
+            border-radius: 50px;
+            border: 2px solid #0275d8;
+            letter-spacing: 1px;
+        }
+
+        /* Rangli ikonkalar */
+        #slide1 .slide-image i { color: #ffdb7c; }
+        #slide2 .slide-image i { color: #ffa07a; }
+        #slide3 .slide-image i { color: #9bddff; }
+        #slide4 .slide-image i { color: #b0f0b8; }
+        #slide5 .slide-image i { color: #f4c2c2; }
+        #slide6 .slide-image i { color: #d4af37; }
+        #slide7 .slide-image i { color: #ff6b6b; }
+        #slide8 .slide-image i { color: #6dd5ed; }
+        #slide9 .slide-image i { color: #b4e197; }
+        #slide10 .slide-image i { color: #f8c471; }
+        #slide11 .slide-image i { color: #85c1e9; }
+        #slide12 .slide-image i { color: #f0a3a3; }
+
+        /* Yorug'lik effekti */
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(900px at var(--x, 30%) var(--y, 30%), rgba(0, 162, 255, 0.2), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .slide.active::before {
+            opacity: 0.6;
+        }
+
+        /* Kontrast va o'qish uchun qo'shimcha */
+        .slide p, .slide li {
+            text-shadow: 0 2px 5px #00000050;
+        }
+    </style>
+</head>
+<body>
+    <div class="slider-container">
+        <div class="slides-wrapper">
+            <!-- 1-slayd -->
+            <div class="slide active" id="slide1">
+                <div class="slide-image"><i class="fas fa-scale-balanced fa-6x"></i></div>
+                <h2>⚖️ YURIDIK JAVOBGARLIK</h2>
+                <h3>Davlat va huquq asoslari · 8-A sinf</h3>
+                <p><i class="fas fa-user"></i> <strong>Avazmatova Zebo, Xasanov Bilol</strong></p>
+                <div class="badge-slide"><i class="fas fa-gavel"></i> huquq · tartib · mas’uliyat</div>
+            </div>
+
+            <!-- 2-slayd -->
+            <div class="slide" id="slide2">
+                <div class="slide-image"><i class="fas fa-gavel fa-6x"></i></div>
+                <h2>Yuridik javobgarlik nima?</h2>
+                <p>Huquqbuzarlik sodir etgan shaxsga nisbatan davlat tomonidan qonun asosida jazo yoki choralar qo‘llanilishi.</p>
+                <p>Inson qonunni buzsa, o‘z harakati uchun javob beradi. Bu jamiyatda <strong>tartib, adolat va qonun</strong> ishlashi uchun kerak.</p>
+            </div>
+
+            <!-- 3-slayd -->
+            <div class="slide" id="slide3">
+                <div class="slide-image"><i class="fas fa-exclamation-triangle fa-6x"></i></div>
+                <h2>Huquqbuzarlik nima?</h2>
+                <p><strong>Qonun va qoidalarning buzilishi.</strong> Belgilari:</p>
+                <ul>
+                    <li>Qonunga zid bo‘ladi</li>
+                    <li>Jamiyatga zarar yetkazadi</li>
+                    <li>Ongli ravishda sodir etiladi</li>
+                    <li>Qonuniy javobgarlikka sabab bo‘ladi</li>
+                </ul>
+            </div>
+
+            <!-- 4-slayd -->
+            <div class="slide" id="slide4">
+                <div class="slide-image"><i class="fas fa-bullseye fa-6x"></i></div>
+                <h2>Yuridik javobgarlikning maqsadlari</h2>
+                <ul>
+                    <li>Adolatni tiklash</li>
+                    <li>Qonunlarni himoya qilish</li>
+                    <li>Fuqarolar huquqlarini himoya qilish</li>
+                    <li>Huquqbuzarliklarning oldini olish</li>
+                </ul>
+            </div>
+
+            <!-- 5-slayd -->
+            <div class="slide" id="slide5">
+                <div class="slide-image"><i class="fas fa-tags fa-6x"></i></div>
+                <h2>Yuridik javobgarlik belgilari</h2>
+                <ul>
+                    <li>Faqat davlat tomonidan belgilanadi</li>
+                    <li>Qonun asosida qo‘llanadi</li>
+                    <li>Majburiy hisoblanadi</li>
+                    <li>Maxsus organlar tomonidan amalga oshiriladi</li>
+                    <li>Huquqbuzarlik sodir etilgandan keyin qo‘llanadi</li>
+                </ul>
+            </div>
+
+            <!-- 6-slayd -->
+            <div class="slide" id="slide6">
+                <div class="slide-image"><i class="fas fa-sitemap fa-6x"></i></div>
+                <h2>Yuridik javobgarlik turlari</h2>
+                <p>Odatda 4 turga bo‘linadi:</p>
+                <ul>
+                    <li><strong>Jinoiy javobgarlik</strong></li>
+                    <li><strong>Ma’muriy javobgarlik</strong></li>
+                    <li><strong>Fuqaroviy javobgarlik</strong></li>
+                    <li><strong>Intizomiy javobgarlik</strong></li>
+                </ul>
+                <p>Har birining o‘z qonunlari va jazolari mavjud.</p>
+            </div>
+
+            <!-- 7-slayd -->
+            <div class="slide" id="slide7">
+                <div class="slide-image"><i class="fas fa-skull-crossbones fa-6x"></i></div>
+                <h2>Jinoiy javobgarlik</h2>
+                <p><i>Eng og‘ir tur. Jinoyat sodir etilganda qo‘llanadi.</i></p>
+                <p><strong>Misollar:</strong> o‘g‘rilik, qaroqchilik, firibgarlik, odamga zarar yetkazish.</p>
+                <p><strong>Jazo turlari:</strong> jarima, ozodlikni cheklash, ozodlikdan mahrum qilish.</p>
+            </div>
+
+            <!-- 8-slayd -->
+            <div class="slide" id="slide8">
+                <div class="slide-image"><i class="fas fa-traffic-light fa-6x"></i></div>
+                <h2>Ma’muriy javobgarlik</h2>
+                <p>Jamiyat tartibini buzganlik uchun.</p>
+                <p><strong>Misollar:</strong> yo‘l harakati qoidalarini buzish, jamoat joyida tartibni buzish, mayda bezorilik.</p>
+                <p><strong>Jazolar:</strong> jarima, ogohlantirish, ma’muriy qamoq.</p>
+            </div>
+
+            <!-- 9-slayd -->
+            <div class="slide" id="slide9">
+                <div class="slide-image"><i class="fas fa-file-contract fa-6x"></i></div>
+                <h2>Fuqaroviy javobgarlik</h2>
+                <p>Bir shaxs boshqa shaxsga zarar yetkazganda yuzaga keladi.</p>
+                <p><strong>Masalan:</strong> mol-mulkka zarar yetkazish, qarzni qaytarmaslik, shartnomani buzish.</p>
+                <p><strong>Natijada</strong> zarar qoplanishi kerak.</p>
+            </div>
+
+            <!-- 10-slayd -->
+            <div class="slide" id="slide10">
+                <div class="slide-image"><i class="fas fa-bell fa-6x"></i></div>
+                <h2>Intizomiy javobgarlik</h2>
+                <p>Ish joyi yoki o‘qish joyida qoidalarni buzish bilan bog‘liq.</p>
+                <p><strong>Masalan:</strong> dars qoldirish, ishga kech qolish, vazifani bajarmaslik.</p>
+                <p><strong>Choralar:</strong> hayfsan, ogohlantirish, ishdan bo‘shatish.</p>
+            </div>
+
+            <!-- 11-slayd -->
+            <div class="slide" id="slide11">
+                <div class="slide-image"><i class="fas fa-heartbeat fa-6x"></i></div>
+                <h2>Yuridik javobgarlikning ahamiyati</h2>
+                <p>Yuridik javobgarlik jamiyat uchun juda muhim. U:</p>
+                <ul>
+                    <li>tartibni saqlaydi</li>
+                    <li>qonun ustuvorligini ta’minlaydi</li>
+                    <li>odamlarni mas’uliyatli qiladi</li>
+                    <li>huquqlarni himoya qiladi</li>
+                </ul>
+                <p>Agar javobgarlik bo‘lmasa, jamiyatda tartibsizlik yuzaga keladi.</p>
+            </div>
+
+            <!-- 12-slayd -->
+            <div class="slide" id="slide12">
+                <div class="slide-image"><i class="fas fa-hand-holding-heart fa-6x"></i></div>
+                <h2>Xulosa</h2>
+                <p>Har bir fuqaro:</p>
+                <ul>
+                    <li>qonunlarni bilishi</li>
+                    <li>ularga amal qilishi</li>
+                    <li>boshqalarning huquqlarini hurmat qilishi kerak.</li>
+                </ul>
+                <p>Shundagina jamiyatda <strong>tinchlik va adolat</strong> bo‘ladi.</p>
+            </div>
+        </div>
+
+        <!-- Navigatsiya -->
+        <div class="navigation-panel">
+            <button class="nav-btn" id="prevSlide"><i class="fas fa-chevron-left"></i></button>
+            <div class="page-indicator" id="pageIndicator"></div>
+            <div class="slide-counter" id="slideCounter">1 / 12</div>
+            <button class="nav-btn" id="nextSlide"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const slides = document.querySelectorAll('.slide');
+            const prevBtn = document.getElementById('prevSlide');
+            const nextBtn = document.getElementById('nextSlide');
+            const counter = document.getElementById('slideCounter');
+            const indicator = document.getElementById('pageIndicator');
+
+            let currentIdx = 0;
+            const totalSlides = slides.length;
+
+            function renderDots() {
+                indicator.innerHTML = '';
+                for (let i = 0; i < totalSlides; i++) {
+                    const dot = document.createElement('span');
+                    dot.classList.add('dot');
+                    if (i === currentIdx) dot.classList.add('active-dot');
+                    dot.addEventListener('click', () => goToSlide(i));
+                    indicator.appendChild(dot);
+                }
+            }
+
+            function goToSlide(index) {
+                if (index < 0) index = 0;
+                if (index >= totalSlides) index = totalSlides - 1;
+                slides.forEach((slide, i) => {
+                    slide.classList.toggle('active', i === index);
+                });
+                currentIdx = index;
+                updateIndicatorAndCounter();
+            }
+
+            function updateIndicatorAndCounter() {
+                counter.innerText = (currentIdx + 1) + ' / ' + totalSlides;
+                const dots = document.querySelectorAll('.dot');
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('active-dot', i === currentIdx);
+                });
+            }
+
+            prevBtn.addEventListener('click', () => goToSlide(currentIdx - 1));
+            nextBtn.addEventListener('click', () => goToSlide(currentIdx + 1));
+
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    goToSlide(currentIdx - 1);
+                } else if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    goToSlide(currentIdx + 1);
+                }
+            });
+
+            // Touch qo'llab-quvvatlash (slaydlar orasiga surish)
+            let touchStartX = 0;
+            const wrapper = document.querySelector('.slides-wrapper');
+            wrapper.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+            
+            wrapper.addEventListener('touchend', (e) => {
+                if (touchStartX === 0) return;
+                const diff = e.changedTouches[0].screenX - touchStartX;
+                if (Math.abs(diff) > 50) {
+                    if (diff > 0) goToSlide(currentIdx - 1);
+                    else goToSlide(currentIdx + 1);
+                }
+                touchStartX = 0;
+            });
+
+            // Hover yorug'lik
+            slides.forEach(slide => {
+                slide.addEventListener('mousemove', (e) => {
+                    const rect = slide.getBoundingClientRect();
+                    const x = ((e.clientX - rect.left) / rect.width) * 100;
+                    const y = ((e.clientY - rect.top) / rect.height) * 100;
+                    slide.style.setProperty('--x', x + '%');
+                    slide.style.setProperty('--y', y + '%');
+                });
+            });
+
+            renderDots();
+            goToSlide(0);
+        })();
+    </script>
+</body>
+</html>
